@@ -1,124 +1,170 @@
-export default function about() {
-  return (
-    <main className="min-h-screen bg-white text-gray-900">
-        {/* Header */}
-      <header className="bg-white shadow sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
-           <div className="text-3xl font-extrabold bg-gradient-to-r from-indigo-500 to-pink-300 text-white px-4 py-1 rounded shadow-lg">
-            Evento
-          </div>
-                  <nav className="flex gap-4 items-center">
-  {[
-    { name: 'Home', href: '/' },
-    { name: 'Events', href: '/events' },
-    { name: 'Contact Us', href: '/contact' },
-    { name: 'About Us', href: '/about' },
-    { name: 'Demo', href: '/demo' },
-    { name: 'login', href: '/components/login' },
-     { name: 'signup', href: '/components/signup' },
-  ].map((link) => (
-    <a
-      key={link.name}
-      href={link.href}
-      className="px-4 py-2 text-white font-semibold bg-gradient-to-r from-indigo-500 to-purple-600 rounded-lg hover:brightness-110 transition shadow-md"
-    >
-      {link.name}
-    </a>
-  ))}
-</nav>
-        </div>
-      </header>
-       {/* Heading */}
-                <section className="text-center py-8 bg-gradient-to-r from-indigo-500 to-purple-600 text-white">
-          <h1 className="text-5xl font-bold mb-4">About Us</h1>
-          <p className="text-lg max-w-2xl mx-auto">
-           
-          </p>
-        </section>
-      <section className="py-10 px-8 max-w-6xl mx-auto">
-        
-        <div className="flex flex-col md:flex-row items-center gap-10">
-          {/* Mission Section */}
-          <div className="md:w-1/2">
-            <img src="/images/startup.jpg" alt="Our Mission" className="rounded-lg shadow-lg w-full" />
-          </div>
-          <div className="md:w-1/2">
-            <h2 className="text-5xl font-semibold mb-4 text-indigo-600">Driven By A Good Vision</h2>
-            <p className="text-lg text-gray-700">
-              Our vision is to establish ourselves as the foremost event management company in India, dedicated to crafting experiences that etch cherished memories into the tapestry of your life. We aspire to create impactful and transformational events that not only celebrate your success but also translate it into tangible value. Our commitment is to consistently meet and exceed your expectations, fueled by a combination of excellent ideas and flawless execution. We envision a future where every event we undertake becomes a milestone in your journey, leaving an indelible mark on your memory lane that lasts a lifetime.
-            </p>
-          </div>
-        </div>
+'use client';
 
-        <div className="flex flex-col md:flex-row-reverse items-center gap-10 mt-16">
-          {/* Vision Section */}
-          <div className="md:w-1/2">
-            <img src="/images/smritilogo.jpg" alt="Our Vision" className="rounded-lg shadow-lg w-full" />
-          </div>
-          <div className="md:w-1/2">
-            <h2 className="text-5xl font-semibold mb-4 text-indigo-600">What We Do?</h2>
-            <p className="text-lg text-gray-700">
-              We specialize in creating award-winning events, positioning ourselves among the top event planning companies in the country. As your comprehensive event planner, we serve as your go-to resource for all your significant occasions. Our approach involves starting from scratch, meticulously crafting a unique blueprint tailored to your specific needs. With our unwavering commitment, we provide 24/7 assistance to ensure every detail is seamlessly executed. Our overarching mission is to transform your dream into a reality, making your aspirations our guiding purpose in every event we undertake
-            </p>
-          </div>
+import Link from 'next/link';
+import {
+  LuArrowRight,
+  LuAward,
+  LuCalendarCheck,
+  LuClock,
+  LuCompass,
+  LuHeart,
+  LuSparkles,
+  LuUsers,
+} from 'react-icons/lu';
+import Reveal from '@/components/Reveal';
+
+export default function AboutPage() {
+  const stats = [
+    { icon: LuCalendarCheck, value: '500+', label: 'Successful Events' },
+    { icon: LuUsers, value: '25K+', label: 'Happy Attendees' },
+    { icon: LuAward, value: '18', label: 'Industry Awards' },
+    { icon: LuClock, value: '24/7', label: 'Dedicated Support' },
+  ];
+
+  const pillars = [
+    {
+      icon: LuSparkles,
+      title: 'Tailored Blueprints',
+      text: 'Every occasion starts from your exact requirements—budget, venue aesthetic, guest count, and catering preferences.',
+    },
+    {
+      icon: LuHeart,
+      title: 'Human-First Hospitality',
+      text: 'From weddings to startup summits, we obsess over guest comfort, clear communication, and seamless flow.',
+    },
+    {
+      icon: LuCompass,
+      title: 'End-to-End Execution',
+      text: 'Curated venues, audio-visual production, on-site check-in, and real-time booking assistance under one roof.',
+    },
+  ];
+
+  return (
+    <main className="pb-20">
+      {/* Header Banner */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 py-16 text-center text-white">
+        <div className="animate-float-slow pointer-events-none absolute -top-16 left-12 h-56 w-56 rounded-full bg-white/15 blur-3xl" />
+        <div className="relative mx-auto max-w-3xl px-4 sm:px-6">
+          <span className="animate-fade-in-up inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-4 py-1 text-xs font-semibold backdrop-blur-sm">
+            <LuCompass className="h-3.5 w-3.5 text-amber-300" />
+            Our Story & Mission
+          </span>
+          <h1 className="animate-fade-in-up mt-3 text-4xl font-extrabold tracking-tight sm:text-5xl">
+            About Evento
+          </h1>
+          <p className="animate-fade-in-up mt-3 text-base text-indigo-100 sm:text-lg">
+            Crafting transformational experiences across India—built on bold creativity, meticulous planning, and heartfelt hospitality.
+          </p>
         </div>
       </section>
-      {/* Footer */}
-      <footer className="bg-black text-white py-12 px-6">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-12">
-          <div>
-            <h2 className="text-2xl font-bold mb-4">Subscribe to Evento's Newsletter</h2>
-            <p className="text-sm mb-4">Receive expert insights, product news, customer stories and inspirational content.</p>
-            <input
-              type="email"
-              placeholder="name@company.com"
-              className="w-full px-4 py-2 rounded bg-white placeholder-black text-black mb-2"
-            />
-            <p className="text-xs text-gray-400 mb-4">
-              By clicking on “Submit”, you agree to our <a className="underline" href="#">privacy policy</a>.
-            </p>
-            <button className="bg-white text-black px-4 py-2 placeholder-white rounded hover:bg-white transition">Submit</button>
-          </div>
-          <div>
-            <h3 className="text-xl font-semibold mb-4">Follow Us</h3>
-            <div className="flex gap-4 text-white text-2xl">
-              <a href="https://wa.me/your-number" target="_blank" rel="noopener noreferrer">
-                <i className="fab fa-whatsapp hover:text-green-400 transition" />
-              </a>
-              <a href="https://www.instagram.com/yourprofile" target="_blank" rel="noopener noreferrer">
-                <i className="fab fa-instagram hover:text-pink-400 transition" />
-              </a>
-              <a href="https://www.facebook.com/yourprofile" target="_blank" rel="noopener noreferrer">
-                <i className="fab fa-facebook hover:text-blue-400 transition" />
-              </a>
+
+      {/* Stats Strip */}
+      <section className="mx-auto -mt-8 max-w-6xl px-4 sm:px-6">
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+          {stats.map((stat, idx) => {
+            const Icon = stat.icon;
+            return (
+              <Reveal key={stat.label} delay={idx * 80}>
+                <div className="rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-lg transition hover:-translate-y-1 dark:border-slate-800 dark:bg-slate-900">
+                  <Icon className="mx-auto h-6 w-6 text-indigo-600 dark:text-indigo-400" />
+                  <p className="mt-2 text-2xl font-extrabold text-slate-900 dark:text-white">
+                    {stat.value}
+                  </p>
+                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                    {stat.label}
+                  </p>
+                </div>
+              </Reveal>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Mission & Vision */}
+      <section className="mx-auto mt-20 max-w-6xl space-y-20 px-4 sm:px-6">
+        <div className="grid grid-cols-1 items-center gap-10 md:grid-cols-2">
+          <Reveal variant="fade-right">
+            <div className="overflow-hidden rounded-3xl border border-slate-200 shadow-xl dark:border-slate-800">
+              <img
+                src="/images/startup.jpg"
+                alt="Driven by vision"
+                className="h-80 w-full object-cover transition duration-500 hover:scale-105"
+              />
             </div>
-          </div>
-          <div>
-            <h3 className="font-semibold mb-2">PLATFORM</h3>
-            <ul className="text-sm space-y-1">
-              <li>Event Management Software</li>
-              <li>Event Registration Software</li>
-              <li>Event Marketing</li>
-              <li>Event Data & Analytics</li>
-              <li>On-site Check-in</li>
-              <li>Event App</li>
-            </ul>
-          </div>
-          <div>
-            <h3 className="font-semibold mb-2">RESOURCES</h3>
-            <ul className="text-sm space-y-1">
-              <li>Pricing</li>
-              <li>Blog Articles</li>
-              <li>Case Studies</li>
-              <li>Knowledge Base</li>
-              <li>About Evento</li>
-            </ul>
-          </div>
+          </Reveal>
+
+          <Reveal variant="fade-left">
+            <div className="space-y-4">
+              <span className="text-xs font-bold tracking-wider text-indigo-600 uppercase dark:text-indigo-400">
+                Our Vision
+              </span>
+              <h2 className="text-3xl font-extrabold text-slate-900 sm:text-4xl dark:text-white">
+                Driven By A Good Vision
+              </h2>
+              <p className="leading-relaxed text-slate-600 dark:text-slate-300">
+                Our vision is to establish Evento as India&apos;s most trusted event studio—dedicated to crafting experiences that etch cherished memories into the tapestry of your life. We pair original concepts with dependable execution so every gathering becomes a milestone worth remembering.
+              </p>
+            </div>
+          </Reveal>
         </div>
-        <div className="border-t border-gray-700 mt-12 pt-6 text-center text-sm text-gray-400">
-          &copy; 2025 Evento | Terms of service | Privacy Policy | Security | Sitemap
+
+        <div className="grid grid-cols-1 items-center gap-10 md:grid-cols-2">
+          <Reveal variant="fade-right" className="order-2 md:order-1">
+            <div className="space-y-4">
+              <span className="text-xs font-bold tracking-wider text-fuchsia-600 uppercase dark:text-fuchsia-400">
+                What We Do
+              </span>
+              <h2 className="text-3xl font-extrabold text-slate-900 sm:text-4xl dark:text-white">
+                From Blueprint to Applause
+              </h2>
+              <p className="leading-relaxed text-slate-600 dark:text-slate-300">
+                From corporate summits and product launches to intimate cultural galas and milestone birthdays, we start from your personal requirements blueprint—offering transparent pricing, curated venues, and 24/7 booking support from first click to final encore.
+              </p>
+              <Link
+                href="/events"
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-3 text-sm font-semibold text-white shadow transition hover:brightness-110"
+              >
+                <span>Explore Upcoming Events</span>
+                <LuArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+          </Reveal>
+
+          <Reveal variant="fade-left" className="order-1 md:order-2">
+            <div className="overflow-hidden rounded-3xl border border-slate-200 shadow-xl dark:border-slate-800">
+              <img
+                src="/images/smritilogo.jpg"
+                alt="Evento execution"
+                className="h-80 w-full object-cover transition duration-500 hover:scale-105"
+              />
+            </div>
+          </Reveal>
         </div>
-      </footer>
+      </section>
+
+      {/* Core Pillars */}
+      <section className="mx-auto mt-20 max-w-6xl px-4 sm:px-6">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+          {pillars.map((pillar, idx) => {
+            const Icon = pillar.icon;
+            return (
+              <Reveal key={pillar.title} delay={idx * 100}>
+                <div className="h-full rounded-2xl border border-slate-200 bg-white p-7 shadow-sm transition hover:-translate-y-1 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-300">
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <h3 className="mt-4 text-lg font-bold text-slate-900 dark:text-white">
+                    {pillar.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                    {pillar.text}
+                  </p>
+                </div>
+              </Reveal>
+            );
+          })}
+        </div>
+      </section>
     </main>
   );
 }

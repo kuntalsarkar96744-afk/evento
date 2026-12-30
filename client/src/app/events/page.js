@@ -1,235 +1,383 @@
 'use client';
+
+import Link from 'next/link';
 import { useState } from 'react';
+import {
+  LuArrowRight,
+  LuCalendarDays,
+  LuCircleAlert,
+  LuCircleCheck,
+  LuClock,
+  LuMapPin,
+  LuSearch,
+  LuSparkles,
+  LuTag,
+  LuTicket,
+  LuUsers,
+  LuX,
+} from 'react-icons/lu';
+import Reveal from '@/components/Reveal';
+import { EVENT_CATEGORIES, EVENTS } from '@/data/events';
+import { useAuth } from '@/context/AuthContext';
+import { apiRequest } from '@/lib/api';
 
-export default function EventPage() {
+export default function EventsPage() {
+  const { isAuthenticated } = useAuth();
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedEvent, setSelectedEvent] = useState(null);
-  
+  const [activeCategory, setActiveCategory] = useState('All');
+  const [bookingTarget, setBookingTarget] = useState(null);
+  const [guests, setGuests] = useState(2);
+  const [ticketTier, setTicketTier] = useState('Standard');
+  const [notes, setNotes] = useState('');
+  const [bookingState, setBookingState] = useState({ loading: false, error: '', confirmed: null });
 
-  const events = [
-    {
-      id: 1,
-      title: 'Tech Conference 2025',
-      date: 'August 15, 2025',
-      description:
-        'A global gathering of top tech minds to discuss AI, Web3, and the future.',
-      image: '/images/tech.jpeg',
-    },
-    {
-      id: 2,
-      title: 'Music Fiesta',
-      date: 'September 1, 2025',
-      description:
-        'An electrifying music festival featuring top bands and solo artists.',
-      image: '/images/event4.webp',
-    },
-    {
-      id: 3,
-      title: 'Startup Showcase',
-      date: 'October 10, 2025',
-      description:
-        'A vibrant gathering where founders and innovators present bold new ideas.',
-      image: '/images/startup.jpg',
-    },
-     {
-      id: 4,
-      title: 'Cultural Celebration',
-      date: 'October 10, 2025',
-      description:'A joyful celebration of traditions, community and unforgettable moments.',
-      image: '/images/event2.avif',
-    },
-    {
-      id: 5,
-      title: 'Elegant Venue Experience',
-      date: 'October 10, 2025',
-      description:'A beautifully designed venue experience for celebrations, gatherings and special occasions.',
-      image: '/images/event1.jpg',
-    },
-    {
-      id: 6,
-      title: 'Birthday Bash',
-      date: 'October 10, 2025',
-      description:'A birthday party is a celebratory gathering to commemorate an individuals birth, typically featuring gifts, cake, food, and social activities with friends and family.',
-      image: '/images/event3.jpg',
-    },
-  ];
+  const filteredEvents = EVENTS.filter((event) => {
+    const matchesCategory = activeCategory === 'All' || event.category === activeCategory;
+    const q = searchQuery.trim().toLowerCase();
+    const matchesSearch =
+      !q ||
+      event.title.toLowerCase().includes(q) ||
+      event.description.toLowerCase().includes(q) ||
+      event.location.toLowerCase().includes(q) ||
+      event.category.toLowerCase().includes(q);
+    return matchesCategory && matchesSearch;
+  });
 
-  const filteredEvents = events.filter((event) =>
-    event.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    event.description.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const openBookModal = (event) => {
+    setBookingTarget(event);
+    setGuests(2);
+    setTicketTier('Standard');
+    setNotes('');
+    setBookingState({ loading: false, error: '', confirmed: null });
+  };
+
+  const handleConfirmBooking = async (e) => {
+    e.preventDefault();
+    if (!bookingTarget) return;
+    setBookingState({ loading: true, error: '', confirmed: null });
+
+    try {
+      const data = await apiRequest('/api/bookings', {
+        method: 'POST',
+        body: {
+          eventId: bookingTarget.id,
+          eventTitle: bookingTarget.title,
+          eventDate: bookingTarget.date,
+          eventLocation: bookingTarget.location,
+          guests,
+          ticketTier,
+          notes,
+        },
+      });
+      setBookingState({ loading: false, error: '', confirmed: data.booking });
+    } catch (err) {
+      setBookingState({
+        loading: false,
+        error: err.message || 'Could not complete booking.',
+        confirmed: null,
+      });
+    }
+  };
 
   return (
-    <main className="min-h-screen bg-gray-50 text-gray-900">
-      <div className="max-w-8xl mx-auto">
-         {/* Header */}
-      <header className="bg-white shadow-md sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
-          <div className="text-3xl font-extrabold bg-gradient-to-r from-indigo-500 to-pink-300 text-white px-4 py-1 rounded shadow-lg">
-            Evento
+    <main className="pb-20">
+      {/* Header Banner */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 py-16 text-white">
+        <div className="animate-float-slow pointer-events-none absolute -top-12 right-12 h-56 w-56 rounded-full bg-white/15 blur-3xl" />
+        <div className="relative mx-auto max-w-7xl px-4 text-center sm:px-6">
+          <div className="animate-fade-in-up inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-4 py-1 text-xs font-semibold backdrop-blur-sm">
+            <LuSparkles className="h-3.5 w-3.5 text-amber-300" />
+            <span>Curated 2026 Lineup</span>
           </div>
-                  <nav className="flex gap-4 items-center">
-  {[
-    { name: 'Home', href: '/' },
-    { name: 'Events', href: '/events' },
-    { name: 'Contact Us', href: '/contact' },
-    { name: 'About Us', href: '/about' },
-    { name: 'Demo', href: '/demo' },
-    { name: 'login', href: '/components/login' },
-     { name: 'signup', href: '/components/signup' },
-  ].map((link) => (
-    <a
-      key={link.name}
-      href={link.href}
-      className="px-4 py-2 text-white font-semibold bg-gradient-to-r from-indigo-500 to-purple-600 rounded-lg hover:brightness-110 transition shadow-md"
-    >
-      {link.name}
-    </a>
-  ))}
-</nav>
-        </div>
-      </header>
-
-        <section className="text-center py-16 bg-gradient-to-r from-indigo-500 to-purple-600 text-white">
-          <h1 className="text-5xl font-bold mb-4">Upcoming Events</h1>
-          <p className="text-lg max-w-2xl mx-auto">
-            Discover the latest and greatest events happening around you. Be part of the experience!
+          <h1 className="animate-fade-in-up mt-3 text-4xl font-extrabold tracking-tight sm:text-5xl">
+            Upcoming Events
+          </h1>
+          <p className="animate-fade-in-up mx-auto mt-3 max-w-2xl text-base text-indigo-100 sm:text-lg">
+            Discover tech summits, live concerts, startup pitches, and bespoke celebrations—reserve your spot instantly.
           </p>
-        </section>
+        </div>
+      </section>
 
-       {/* 3D Search */}
-<section className="px-50 mt-5 max-w-4xl mx-auto">
-  <div className="flex items-center gap-4 bg-gradient-to-br from-indigo-500 to-gray-100 p-4 rounded-xl shadow-[inset_2px_2px_4px_#d1d5db,inset_-2px_-2px_4px_#fff]">
-    <input
-      type="text"
-      placeholder="Search events..."
-      value={searchQuery}
-      onChange={(e) => setSearchQuery(e.target.value)}
-      className="flex-grow px-3 py-3 text-black rounded-lg bg-gradient-to-br from-white to-white shadow-[2px_2px_6px_rgba(0,0,0,0.15),-2px_-2px_6px_#fff] border border-black focus:outline-none focus:ring-2 focus:ring-indigo-500 placeholder:text-black transition"
-    />
-    
-  </div>
-</section>
-
-
-        {/* Events */}
-        <section className="py-16 px-4">
-          <div className="max-w-7xl mx-auto">
-            {selectedEvent ? (
-              <div className="bg-white rounded-xl shadow-lg p-6 relative">
+      {/* Search + Category Filters */}
+      <section className="mx-auto -mt-7 max-w-5xl px-4 sm:px-6">
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xl dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex flex-col gap-4 md:flex-row md:items-center">
+            <div className="relative flex-1">
+              <LuSearch className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                placeholder="Search by event name, venue, or category..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pr-10 pl-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:border-indigo-400"
+              />
+              {searchQuery && (
                 <button
-                  onClick={() => setSelectedEvent(null)}
-                  className="absolute top-4 right-4 bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 transition"
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  aria-label="Clear search"
+                  className="absolute top-1/2 right-3 -translate-y-1/2 rounded-full p-1 text-slate-400 hover:bg-slate-200 hover:text-slate-700 dark:hover:bg-slate-800"
                 >
-                  Close
+                  <LuX className="h-4 w-4" />
                 </button>
-                <img
-                  src={selectedEvent.image}
-                  alt={selectedEvent.title}
-                  className="w-full h-64 object-cover rounded-lg mb-6"
-                />
-                <h2 className="text-3xl font-bold text-indigo-700 mb-2">{selectedEvent.title}</h2>
-                <p className="text-gray-500 text-sm mb-4">{selectedEvent.date}</p>
-                <p className="text-gray-700 text-base">{selectedEvent.description}</p>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-                {filteredEvents.length > 0 ? (
-                  filteredEvents.map((event) => (
-                    <div
-                      key={event.id}
-                      onClick={() => setSelectedEvent(event)}
-                      className="bg-white rounded-xl shadow hover:shadow-lg transition overflow-hidden cursor-pointer"
-                    >
-                      <img
-                        src={event.image}
-                        alt={event.title}
-                        className="w-full h-48 object-cover"
-                      />
-                      <div className="p-5">
-                        <h3 className="text-xl font-semibold text-indigo-700">{event.title}</h3>
-                        <p className="text-gray-500 text-sm mt-1 mb-3">{event.date}</p>
-                        <p className="text-gray-700 text-sm">{event.description}</p>
-                      </div>
-                    </div>
-                  ))
-                ) : (
-                  <p className="text-center text-gray-500 col-span-full mt-10 text-lg">
-                    No events found.
-                  </p>
-                )}
-              </div>
-            )}
-          </div>
-        </section>
+              )}
+            </div>
 
-        {/* Footer */}
-      <footer className="bg-black text-white py-12 px-6">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-12">
-          <div>
-            <h2 className="text-2xl font-bold mb-4">Subscribe to Evento's Newsletter</h2>
-            <p className="text-sm mb-4">
-              Receive expert insights, product news, customer stories and inspirational content.
-            </p>
-            <input
-              type="email"
-              placeholder="name@company.com"
-              className="w-full px-4 py-2 rounded bg-white text-black placeholder-gray-500 mb-2 focus:outline-none focus:ring-2 focus:ring-indigo-400"
-            />
-            <p className="text-xs text-white mb-4">
-              By clicking on “Submit”, you agree to our <a className="underline" href="#">privacy policy</a>.
-            </p>
-            <button
-              className="bg-gray-200 text-black px-4 py-2 rounded hover:bg-white transition"
-            >
-              Submit
-            </button>
-          </div>
-
-          <div>
-            <h3 className="text-xl font-semibold mb-4">Follow Us</h3>
-            <div className="flex gap-4 text-white text-2xl">
-              <a href="https://wa.me/your-number" target="_blank" rel="noopener noreferrer">
-                <i className="fab fa-whatsapp hover:text-green-400 transition" />
-              </a>
-              <a href="https://www.instagram.com/yourprofile" target="_blank" rel="noopener noreferrer">
-                <i className="fab fa-instagram hover:text-pink-400 transition" />
-              </a>
-              <a href="https://www.facebook.com/yourprofile" target="_blank" rel="noopener noreferrer">
-                <i className="fab fa-facebook hover:text-blue-400 transition" />
-              </a>
+            <div className="flex flex-wrap gap-2">
+              {EVENT_CATEGORIES.map((category) => (
+                <button
+                  key={category}
+                  type="button"
+                  onClick={() => setActiveCategory(category)}
+                  className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition-all ${
+                    activeCategory === category
+                      ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-500/25'
+                      : 'border border-slate-200 bg-slate-50 text-slate-700 hover:border-indigo-300 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300 dark:hover:border-indigo-500'
+                  }`}
+                >
+                  {category}
+                </button>
+              ))}
             </div>
           </div>
+        </div>
+      </section>
 
-          <div>
-            <h3 className="font-semibold mb-2">PLATFORM</h3>
-            <ul className="text-sm space-y-1">
-              <li>Event Management Software</li>
-              <li>Event Registration Software</li>
-              <li>Event Marketing</li>
-              <li>Event Data & Analytics</li>
-              <li>On-site Check-in</li>
-              <li>Event App</li>
-            </ul>
+      {/* Events Grid */}
+      <section className="mx-auto mt-12 max-w-7xl px-4 sm:px-6">
+        {filteredEvents.length > 0 ? (
+          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            {filteredEvents.map((event, idx) => (
+              <Reveal key={event.id} delay={(idx % 3) * 100}>
+                <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-indigo-300 hover:shadow-xl dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-500/40">
+                  <div className="relative h-52 overflow-hidden">
+                    <img
+                      src={event.image}
+                      alt={event.title}
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent" />
+                    <span className="absolute top-3.5 left-3.5 inline-flex items-center gap-1 rounded-full bg-white/90 px-3 py-1 text-xs font-bold text-indigo-700 backdrop-blur-sm dark:bg-slate-950/85 dark:text-indigo-300">
+                      <LuTag className="h-3 w-3" />
+                      {event.category}
+                    </span>
+                    <span className="absolute right-3.5 bottom-3.5 rounded-lg bg-slate-950/80 px-2.5 py-1 text-xs font-bold text-white backdrop-blur-sm">
+                      {event.price}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-1 flex-col justify-between p-6">
+                    <div>
+                      <h2 className="text-xl font-bold text-slate-900 transition group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400">
+                        {event.title}
+                      </h2>
+
+                      <div className="mt-3 space-y-1.5 text-xs text-slate-500 dark:text-slate-400">
+                        <p className="flex items-center gap-2">
+                          <LuCalendarDays className="h-3.5 w-3.5 shrink-0 text-indigo-500" />
+                          <span>{event.date}</span>
+                        </p>
+                        <p className="flex items-center gap-2">
+                          <LuClock className="h-3.5 w-3.5 shrink-0 text-indigo-500" />
+                          <span>{event.time}</span>
+                        </p>
+                        <p className="flex items-center gap-2">
+                          <LuMapPin className="h-3.5 w-3.5 shrink-0 text-indigo-500" />
+                          <span className="truncate">{event.location}</span>
+                        </p>
+                      </div>
+
+                      <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                        {event.description}
+                      </p>
+                    </div>
+
+                    <div className="mt-6 flex items-center gap-2.5 border-t border-slate-100 pt-4 dark:border-slate-800">
+                      <Link
+                        href={`/events/${event.id}`}
+                        className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-semibold text-slate-700 transition hover:border-indigo-400 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-indigo-500"
+                      >
+                        <span>Details</span>
+                        <LuArrowRight className="h-3.5 w-3.5" />
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => openBookModal(event)}
+                        className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-3.5 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:brightness-110"
+                      >
+                        <LuTicket className="h-3.5 w-3.5" />
+                        <span>Book Now</span>
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              </Reveal>
+            ))}
           </div>
+        ) : (
+          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center dark:border-slate-700 dark:bg-slate-900">
+            <p className="text-lg font-semibold text-slate-700 dark:text-slate-200">
+              No events match your filter.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery('');
+                setActiveCategory('All');
+              }}
+              className="mt-4 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+            >
+              Reset Filters
+            </button>
+          </div>
+        )}
+      </section>
 
-          <div>
-            <h3 className="font-semibold mb-2">RESOURCES</h3>
-            <ul className="text-sm space-y-1">
-              <li>Pricing</li>
-              <li>Blog Articles</li>
-              <li>Case Studies</li>
-              <li>Knowledge Base</li>
-              <li>About Evento</li>
-            </ul>
+      {/* Booking Modal */}
+      {bookingTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm">
+          <div className="animate-fade-in-up w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900">
+            <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4 dark:border-slate-800">
+              <div>
+                <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+                  Book Event Pass
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">{bookingTarget.title}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setBookingTarget(null)}
+                aria-label="Close booking dialog"
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+              >
+                <LuX className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="p-6">
+              {!isAuthenticated ? (
+                <div className="space-y-4 text-center">
+                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-indigo-100 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-300">
+                    <LuUsers className="h-6 w-6" />
+                  </div>
+                  <h4 className="text-base font-bold text-slate-900 dark:text-white">
+                    Log in to save your booking
+                  </h4>
+                  <p className="text-sm text-slate-600 dark:text-slate-300">
+                    Sign in to generate a tracked <code className="font-mono text-indigo-600 dark:text-indigo-400">EVT-</code> booking code and manage passes in your Profile.
+                  </p>
+                  <div className="flex gap-3 pt-2">
+                    <Link
+                      href="/login"
+                      className="flex-1 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 py-2.5 text-sm font-semibold text-white"
+                    >
+                      Log In
+                    </Link>
+                    <Link
+                      href="/signup"
+                      className="flex-1 rounded-xl border border-slate-300 py-2.5 text-sm font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-200"
+                    >
+                      Sign Up
+                    </Link>
+                  </div>
+                </div>
+              ) : bookingState.confirmed ? (
+                <div className="space-y-4 text-center">
+                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-400">
+                    <LuCircleCheck className="h-7 w-7" />
+                  </div>
+                  <h4 className="text-xl font-bold text-slate-900 dark:text-white">
+                    Booking Confirmed!
+                  </h4>
+                  <p className="text-sm text-slate-600 dark:text-slate-300">
+                    Your booking code is{' '}
+                    <span className="rounded-md bg-indigo-50 px-2 py-0.5 font-mono font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+                      {bookingState.confirmed.bookingCode}
+                    </span>
+                    .
+                  </p>
+                  <div className="flex gap-3 pt-2">
+                    <Link
+                      href="/profile?tab=bookings"
+                      className="flex-1 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 py-2.5 text-sm font-semibold text-white"
+                    >
+                      View in Profile
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => setBookingTarget(null)}
+                      className="flex-1 rounded-xl border border-slate-300 py-2.5 text-sm font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-200"
+                    >
+                      Done
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <form onSubmit={handleConfirmBooking} className="space-y-4">
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                        Pass Tier
+                      </label>
+                      <select
+                        value={ticketTier}
+                        onChange={(e) => setTicketTier(e.target.value)}
+                        className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                      >
+                        <option value="Standard">Standard</option>
+                        <option value="VIP">VIP Lounge</option>
+                        <option value="Group">Group Pass</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                        Guests
+                      </label>
+                      <input
+                        type="number"
+                        min={1}
+                        max={200}
+                        value={guests}
+                        onChange={(e) => setGuests(Number(e.target.value) || 1)}
+                        className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                      Seating or Dietary Notes (Optional)
+                    </label>
+                    <textarea
+                      rows={3}
+                      value={notes}
+                      onChange={(e) => setNotes(e.target.value)}
+                      placeholder="Any accessibility, dietary, or seating preferences..."
+                      className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                    />
+                  </div>
+
+                  {bookingState.error && (
+                    <p className="flex items-center gap-2 rounded-xl bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-600 dark:bg-rose-950/50 dark:text-rose-300">
+                      <LuCircleAlert className="h-4 w-4 shrink-0" />
+                      <span>{bookingState.error}</span>
+                    </p>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={bookingState.loading}
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 py-3 text-sm font-bold text-white shadow-lg transition hover:brightness-110 disabled:opacity-60"
+                  >
+                    <LuTicket className="h-4 w-4" />
+                    <span>{bookingState.loading ? 'Confirming...' : 'Confirm Reservation'}</span>
+                  </button>
+                </form>
+              )}
+            </div>
           </div>
         </div>
-        <div className="border-t border-gray-700 mt-12 pt-6 text-center text-sm text-gray-400">
-          &copy; 2025 Evento | Terms of service | Privacy Policy | Security | Sitemap
-        </div>
-      </footer>
-
-      </div>
+      )}
     </main>
   );
 }

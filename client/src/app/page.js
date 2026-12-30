@@ -1,334 +1,435 @@
 'use client';
+
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { useRouter } from "next/navigation";
-import { useRef } from "react";
+import {
+  LuArrowDown,
+  LuArrowRight,
+  LuBot,
+  LuCalendarCheck,
+  LuCalendarDays,
+  LuCirclePlay,
+  LuClipboardList,
+  LuHeadphones,
+  LuMapPin,
+  LuShieldCheck,
+  LuSparkles,
+  LuTicket,
+  LuUserCheck,
+  LuWandSparkles,
+} from 'react-icons/lu';
+import Reveal from '@/components/Reveal';
+import { EVENTS } from '@/data/events';
+import { useAuth } from '@/context/AuthContext';
 
-export default function Home() {
-const router = useRouter()
- const userRef = useRef(null);
- const passRef = useRef(null);
-  const checkUserLogin = async(e)=>{
-    try {
-      e.preventDefault();
-      if(userRef.current && passRef.current){
-       const username  = userRef.current.value;
-       const password = passRef.current.value;
-       const response = await fetch(`http://localhost:3001/login?username=${username}&password=${password}`);
-       if(response.ok){
-        router.push('/components/dashboard');
-       }else{
-        console.log("username or password is wrong");
-       }
-      // console.log(username, password);
-      }
-    } catch (error) {
-      console.log(error);
-    }
-  }
+const HERO_SLIDES = ['/images/event1.jpg', '/images/event2.avif', '/images/event3.jpg'];
+
+export default function HomePage() {
+  const { isAuthenticated } = useAuth();
   const [typedText, setTypedText] = useState('');
-  const fullText = 'Welcome to Evento';
-  const typingSpeed = 100;
-  const pauseDuration = 1500;
-
   const [currentImage, setCurrentImage] = useState(0);
-  const [searchInput, setSearchInput] = useState('');
-  const [cursorPosition, setCursorPosition] = useState({ x: 0, y: 0 });
-
-  const images = ['/images/event1.jpg', '/images/event2.avif', '/images/event3.jpg'];
-
-  const featuredEvents = [
-    {
-      id: 1,
-      title: 'United in Love',
-      description: 'A joyful celebration of love as we begin our journey together.',
-      image: '/images/event2.avif',
-    },
-    {
-      id: 2,
-      title: 'Birthday Bash',
-      description: 'Celebrate with us—good vibes, great company, and birthday cheer!',
-      image: '/images/event3.jpg',
-    },
-    {
-      id: 3,
-      title: 'Melody Night',
-      description: 'An unforgettable night of music, energy, and pure vibes—join us and feel the beat!',
-      image: '/images/event4.webp',
-    },
-  ];
 
   useEffect(() => {
+    const fullText = 'Welcome to Evento';
     let index = 0;
     let isDeleting = false;
+    let timeoutId;
 
-    const type = () => {
-      setTypedText((prev) =>
-        !isDeleting
-          ? fullText.substring(0, index + 1)
-          : fullText.substring(0, index - 1)
-      );
-
+    const tick = () => {
+      setTypedText(fullText.slice(0, index));
       if (!isDeleting) {
-        index++;
-        if (index === fullText.length + 1) {
+        if (index < fullText.length) {
+          index += 1;
+          timeoutId = setTimeout(tick, 90);
+        } else {
           isDeleting = true;
-          setTimeout(type, pauseDuration);
-          return;
+          timeoutId = setTimeout(tick, 1800);
         }
+      } else if (index > 0) {
+        index -= 1;
+        timeoutId = setTimeout(tick, 55);
       } else {
-        index--;
-        if (index < 0) {
-          isDeleting = false;
-          setTimeout(type, typingSpeed);
-          return;
-        }
+        isDeleting = false;
+        timeoutId = setTimeout(tick, 400);
       }
-
-      setTimeout(type, typingSpeed);
     };
 
-    const timeoutId = setTimeout(type, typingSpeed);
+    timeoutId = setTimeout(tick, 120);
     return () => clearTimeout(timeoutId);
   }, []);
 
   useEffect(() => {
     const interval = setInterval(() => {
-      setCurrentImage((prev) => (prev + 1) % images.length);
-    }, 3000);
+      setCurrentImage((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, 4000);
     return () => clearInterval(interval);
   }, []);
 
-  useEffect(() => {
-    const moveCursor = (e) => {
-      setCursorPosition({ x: e.clientX, y: e.clientY });
-    };
-    window.addEventListener('mousemove', moveCursor);
-    return () => window.removeEventListener('mousemove', moveCursor);
-  }, []);
+  const featuredEvents = EVENTS.slice(0, 3);
+
+  const featureCards = [
+    {
+      icon: LuWandSparkles,
+      title: 'For Organizers',
+      description: 'Plan schedules, customize event requirements, and launch showcase pages effortlessly.',
+      accent: 'from-indigo-500 to-blue-500',
+    },
+    {
+      icon: LuTicket,
+      title: 'For Attendees',
+      description: 'Explore curated experiences, compare tiers, and reserve passes in just a few clicks.',
+      accent: 'from-violet-500 to-fuchsia-500',
+    },
+    {
+      icon: LuShieldCheck,
+      title: 'Secure Accounts',
+      description: 'Salted scrypt password protection, token auth, and personal booking records.',
+      accent: 'from-emerald-500 to-teal-500',
+    },
+    {
+      icon: LuHeadphones,
+      title: 'Booking Support Bot',
+      description: 'Instant guidance for rescheduling, refunds, status lookups, and support tickets.',
+      accent: 'from-amber-500 to-orange-500',
+    },
+  ];
+
+  const journeySteps = [
+    {
+      step: '01',
+      icon: LuClipboardList,
+      title: 'Share Your Requirements',
+      text: 'Create an account and customize your preferred event types, budget, city, and catering needs.',
+    },
+    {
+      step: '02',
+      icon: LuCalendarCheck,
+      title: 'Discover & Reserve',
+      text: 'Filter upcoming events by category, inspect highlights, and book Standard, VIP, or Group passes.',
+    },
+    {
+      step: '03',
+      icon: LuBot,
+      title: 'Manage & Get Help Anytime',
+      text: 'Track booking codes in your Profile or chat with the Booking Assistant for instant support.',
+    },
+  ];
 
   return (
-    <main className="min-h-screen bg-gray-50 text-gray-900 overflow-hidden">
-      {/* Header */}
-      <header className="bg-white shadow-md sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
-          <div className="text-3xl font-extrabold bg-gradient-to-r from-indigo-500 to-pink-300 text-white px-4 py-1 rounded shadow-lg">
-            Evento
-          </div>
-         <nav className="flex gap-4 items-center">
-  {[
-    { name: 'Home', href: '/' },
-    { name: 'Events', href: '/events' },
-    { name: 'Contact Us', href: '/contact' },
-    { name: 'About Us', href: '/about' },
-    { name: 'Demo', href: '/demo' },
-     { name: 'login', href: '/components/login' },
-     { name: 'signup', href: '/components/signup' },
-  ].map((link) => (
-    <a
-      key={link.name}
-      href={link.href}
-      className="px-4 py-2 text-white font-semibold bg-gradient-to-r from-indigo-500 to-purple-600 rounded-lg hover:brightness-110 transition shadow-md"
-    >
-      {link.name}
-    </a>
-  ))}
-</nav>
-  </div>
-      </header>
-
+    <main className="overflow-x-hidden">
       {/* Hero Section */}
-      <section className="relative h-[500px] flex items-center justify-start pl-[30%] pr-[10%]">
-        {images.map((img, index) => (
+      <section className="relative flex min-h-[590px] items-center overflow-hidden bg-slate-950 text-white">
+        {HERO_SLIDES.map((img, index) => (
           <img
-            key={index}
+            key={img}
             src={img}
-            alt={`Slide ${index}`}
-            className={`absolute top-0 left-0 w-full h-full object-cover transition-opacity duration-1000 ease-in-out ${
-              index === currentImage ? 'opacity-100 z-10' : 'opacity-0 z-0'
+            alt={`Evento showcase slide ${index + 1}`}
+            className={`absolute inset-0 h-full w-full object-cover transition-all duration-1000 ease-in-out ${
+              index === currentImage ? 'scale-105 opacity-100' : 'scale-100 opacity-0'
             }`}
           />
         ))}
-        <div className="absolute inset-0 bg-black/40 z-10" />
-        <div className="relative z-20 text-white text-left">
-          <h1 className="text-5xl font-bold mb-4">
-            {typedText.includes('Evento') ? (
-              <>
-                {typedText.replace('Evento', '')}
-                <span className="bg-gradient-to-r from-red-400 via-yellow-400 via-green-400 via-blue-400 to-purple-500 bg-clip-text text-transparent">
-                  Evento
-                </span>
-              </>
-            ) : (
-              typedText
-            )}
-            <span className="animate-pulse">|</span>
-          </h1>
-          <p className="text-xl mb-6 max-w-xl">
-            Discover and manage events effortlessly. Plan, promote, and participate in events that inspire.
-          </p>
-          <a
-            href="/events"
-            className="inline-block bg-white text-indigo-600 font-semibold px-6 py-3 rounded-full hover:bg-indigo-100 transition"
-          >
-            Browse Events
-          </a>
+
+        {/* Rich Gradient Overlay */}
+        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-indigo-950/75 to-slate-950/55" />
+        <div className="animate-float-slow pointer-events-none absolute -top-24 right-10 h-72 w-72 rounded-full bg-fuchsia-500/20 blur-3xl" />
+        <div className="animate-float-slow pointer-events-none absolute -bottom-24 left-10 h-72 w-72 rounded-full bg-indigo-500/25 blur-3xl" />
+
+        <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-20 sm:px-6">
+          <div className="max-w-2xl space-y-6">
+            <div className="animate-fade-in-up inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-semibold tracking-wide text-indigo-200 backdrop-blur-md">
+              <LuSparkles className="h-3.5 w-3.5 text-amber-300" />
+              <span>Next-Generation Event Management</span>
+            </div>
+
+            <h1 className="animate-fade-in-up min-h-[3.75rem] text-4xl font-extrabold tracking-tight sm:min-h-[4.5rem] sm:text-6xl">
+              {typedText.includes('Evento') ? (
+                <>
+                  {typedText.replace('Evento', '')}
+                  <span className="animate-gradient-x bg-gradient-to-r from-indigo-400 via-fuchsia-400 to-amber-300 bg-clip-text text-transparent">
+                    Evento
+                  </span>
+                </>
+              ) : (
+                typedText
+              )}
+              <span className="ml-0.5 inline-block animate-pulse text-indigo-300">|</span>
+            </h1>
+
+            <p className="animate-fade-in-up text-base leading-relaxed text-slate-200 sm:text-xl">
+              Discover, plan, and reserve unforgettable experiences effortlessly — backed by personalized requirements, instant bookings, and 24/7 support.
+            </p>
+
+            <div className="animate-fade-in-up flex flex-wrap items-center gap-3.5 pt-2">
+              <Link
+                href="/events"
+                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-indigo-500/30 transition-all duration-300 hover:-translate-y-0.5 hover:brightness-110"
+              >
+                <span>Browse Events</span>
+                <LuArrowRight className="h-4 w-4" />
+              </Link>
+
+              <Link
+                href={isAuthenticated ? '/profile' : '/demo'}
+                className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/20"
+              >
+                {isAuthenticated ? (
+                  <>
+                    <LuUserCheck className="h-4 w-4" />
+                    <span>Open My Profile</span>
+                  </>
+                ) : (
+                  <>
+                    <LuCirclePlay className="h-4 w-4" />
+                    <span>Watch Demo</span>
+                  </>
+                )}
+              </Link>
+            </div>
+
+            {/* Slide Indicators + Metrics */}
+            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-6">
+              <div className="flex gap-6 text-sm">
+                <div>
+                  <p className="text-xl font-extrabold text-white">500+</p>
+                  <p className="text-xs text-slate-300">Events Hosted</p>
+                </div>
+                <div>
+                  <p className="text-xl font-extrabold text-white">98%</p>
+                  <p className="text-xs text-slate-300">Guest Satisfaction</p>
+                </div>
+                <div>
+                  <p className="text-xl font-extrabold text-white">24/7</p>
+                  <p className="text-xs text-slate-300">Booking Support</p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                {HERO_SLIDES.map((_, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    aria-label={`View slide ${idx + 1}`}
+                    onClick={() => setCurrentImage(idx)}
+                    className={`h-2 rounded-full transition-all duration-300 ${
+                      idx === currentImage ? 'w-8 bg-indigo-400' : 'w-2 bg-white/40 hover:bg-white/70'
+                    }`}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
+
+        <a
+          href="#featured"
+          aria-label="Scroll to featured events"
+          className="absolute bottom-5 left-1/2 z-10 -translate-x-1/2 animate-bounce rounded-full border border-white/25 bg-white/10 p-2.5 text-white backdrop-blur-md transition hover:bg-white/20"
+        >
+          <LuArrowDown className="h-4 w-4" />
+        </a>
       </section>
 
       {/* Featured Events Flip Cards */}
-      <section className="py-16 px-6">
-        <h2 className="text-3xl font-bold text-center mb-10">Featured Events</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
-          {featuredEvents.map((event) => (
-            <div key={event.id} className="group perspective w-full h-72">
-              <div className="relative w-full h-full transition-transform duration-700 transform-style-preserve-3d group-hover:rotate-y-180">
-                <div className="absolute inset-0 backface-hidden">
-                  <img
-                    src={event.image}
-                    alt={event.title}
-                    className="rounded-xl w-full h-full object-cover shadow-xl"
-                  />
-                </div>
-                <div className="absolute inset-0 rotate-y-180 backface-hidden bg-white rounded-xl shadow-xl flex flex-col justify-center items-center p-6 text-center">
-                  <h3 className="text-xl font-bold mb-2 text-indigo-700">{event.title}</h3>
-                  <p className="text-gray-600 mb-4">{event.description}</p>
-                  <a href="/events" className="text-indigo-600 font-semibold hover:underline">Learn More →</a>
+      <section id="featured" className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
+        <Reveal>
+          <div className="mb-12 flex flex-col items-center justify-between gap-4 text-center md:flex-row md:text-left">
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-100 px-3 py-1 text-xs font-bold tracking-wide text-indigo-700 uppercase dark:bg-indigo-950 dark:text-indigo-300">
+                <LuSparkles className="h-3.5 w-3.5" />
+                Curated Highlights
+              </span>
+              <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
+                Featured Events
+              </h2>
+            </div>
+            <Link
+              href="/events"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-600 transition hover:gap-2.5 dark:text-indigo-400"
+            >
+              <span>View all upcoming events</span>
+              <LuArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+        </Reveal>
+
+        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+          {featuredEvents.map((event, idx) => (
+            <Reveal key={event.id} delay={idx * 120} variant="fade-up">
+              <div className="group perspective-1000 h-80 w-full">
+                <div className="preserve-3d group-hover-rotate-y-180 relative h-full w-full transition-transform duration-700">
+                  {/* Front */}
+                  <div className="backface-hidden absolute inset-0 overflow-hidden rounded-2xl border border-slate-200 shadow-lg dark:border-slate-800">
+                    <img
+                      src={event.image}
+                      alt={event.title}
+                      className="h-full w-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/30 to-transparent" />
+                    <div className="absolute inset-x-0 bottom-0 p-5 text-white">
+                      <span className="inline-block rounded-full bg-indigo-500/85 px-3 py-0.5 text-[11px] font-semibold backdrop-blur-sm">
+                        {event.category}
+                      </span>
+                      <h3 className="mt-2 text-xl font-bold">{event.title}</h3>
+                      <p className="mt-1 flex items-center gap-1.5 text-xs text-slate-200">
+                        <LuCalendarDays className="h-3.5 w-3.5 text-indigo-300" />
+                        <span>{event.date}</span>
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Back */}
+                  <div className="rotate-y-180 backface-hidden absolute inset-0 flex flex-col justify-between rounded-2xl border border-indigo-200 bg-white p-6 shadow-xl dark:border-indigo-500/30 dark:bg-slate-900">
+                    <div>
+                      <div className="flex items-center justify-between">
+                        <span className="rounded-full bg-indigo-100 px-3 py-1 text-xs font-semibold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+                          {event.category}
+                        </span>
+                        <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400">
+                          {event.price}
+                        </span>
+                      </div>
+                      <h3 className="mt-4 text-xl font-bold text-slate-900 dark:text-white">
+                        {event.title}
+                      </h3>
+                      <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                        {event.description}
+                      </p>
+                      <p className="mt-3 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+                        <LuMapPin className="h-3.5 w-3.5 text-indigo-500" />
+                        <span className="truncate">{event.location}</span>
+                      </p>
+                    </div>
+
+                    <Link
+                      href={`/events/${event.id}`}
+                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2.5 text-sm font-semibold text-white shadow transition hover:brightness-110"
+                    >
+                      <span>Explore & Book</span>
+                      <LuArrowRight className="h-4 w-4" />
+                    </Link>
+                  </div>
                 </div>
               </div>
-            </div>
+            </Reveal>
           ))}
         </div>
-        <style jsx>{`
-          .perspective {
-            perspective: 1000px;
-          }
-          .transform-style-preserve-3d {
-            transform-style: preserve-3d;
-          }
-          .backface-hidden {
-            backface-visibility: hidden;
-          }
-          .rotate-y-180 {
-            transform: rotateY(180deg);
-          }
-        `}</style>
       </section>
 
-      {/* About */}
-      <section className="bg-white py-20 px-6 text-center">
-        <h2 className="text-3xl font-bold mb-4">Why Choose Evento?</h2>
-        <p className="text-lg max-w-3xl mx-auto text-gray-600 mb-10">
-          Evento simplifies event planning and participation. Whether you're an organizer or an attendee, we make it seamless and memorable.
-        </p>
-        <div className="flex flex-col md:flex-row justify-center gap-8">
-          <div className="p-6 bg-gray-100 rounded-lg shadow">
-            <h4 className="text-xl font-semibold mb-2">For Organizers</h4>
-            <p>Easy tools to create, manage, and promote your events.</p>
+      {/* Why Choose Evento */}
+      <section
+        id="why-evento"
+        className="border-y border-slate-200 bg-white py-20 transition-colors duration-300 dark:border-slate-800 dark:bg-slate-900/60"
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <Reveal>
+            <div className="mx-auto max-w-2xl text-center">
+              <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
+                Why Choose Evento?
+              </h2>
+              <p className="mt-3 text-base text-slate-600 dark:text-slate-300">
+                Built with refined design, secure account management, and personalized workflows for both organizers and attendees.
+              </p>
+            </div>
+          </Reveal>
+
+          <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {featureCards.map((item, idx) => {
+              const Icon = item.icon;
+              return (
+                <Reveal key={item.title} delay={idx * 100}>
+                  <div className="group h-full rounded-2xl border border-slate-200 bg-slate-50/70 p-6 transition-all duration-300 hover:-translate-y-1.5 hover:border-indigo-300 hover:bg-white hover:shadow-xl dark:border-slate-800 dark:bg-slate-950/80 dark:hover:border-indigo-500/40 dark:hover:bg-slate-900">
+                    <div
+                      className={`flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br ${item.accent} text-white shadow-md transition-transform duration-300 group-hover:scale-110`}
+                    >
+                      <Icon className="h-6 w-6" />
+                    </div>
+                    <h3 className="mt-5 text-lg font-bold text-slate-900 dark:text-white">
+                      {item.title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                      {item.description}
+                    </p>
+                  </div>
+                </Reveal>
+              );
+            })}
           </div>
-          <div className="p-6 bg-gray-100 rounded-lg shadow">
-            <h4 className="text-xl font-semibold mb-2">For Attendees</h4>
-            <p>Discover upcoming events and reserve your spot instantly.</p>
+        </div>
+      </section>
+
+      {/* How It Works */}
+      <section id="how-it-works" className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
+        <Reveal>
+          <div className="mx-auto max-w-2xl text-center">
+            <span className="text-xs font-bold tracking-wider text-indigo-600 uppercase dark:text-indigo-400">
+              Simple Workflow
+            </span>
+            <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
+              Plan & Book in Three Steps
+            </h2>
           </div>
+        </Reveal>
+
+        <div className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-3">
+          {journeySteps.map((step, idx) => {
+            const Icon = step.icon;
+            return (
+              <Reveal key={step.step} delay={idx * 120}>
+                <div className="relative h-full rounded-2xl border border-slate-200 bg-white p-7 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900">
+                  <div className="flex items-center justify-between">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-300">
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <span className="text-3xl font-black text-slate-200 dark:text-slate-800">
+                      {step.step}
+                    </span>
+                  </div>
+                  <h3 className="mt-5 text-lg font-bold text-slate-900 dark:text-white">
+                    {step.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                    {step.text}
+                  </p>
+                </div>
+              </Reveal>
+            );
+          })}
         </div>
       </section>
 
       {/* Call to Action */}
-      <section className="bg-indigo-600 text-white py-12 text-center">
-        <h2 className="text-3xl font-bold mb-4">Ready to Explore Events?</h2>
-        <a href="/events" className="inline-block bg-white text-indigo-600 font-semibold px-6 py-3 rounded-full hover:bg-indigo-100 transition">
-          View Events
-        </a>
-      </section>
-
-      {/* Footer */}
-      <footer className="bg-black text-white py-12 px-6 perspective-[1000px]">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-12">
-          <div className="transform rotate-y-3 hover:rotate-y-0 transition duration-700">
-            <h2 className="text-2xl font-bold mb-4">Subscribe to Evento's Newsletter</h2>
-            <p className="text-sm mb-4">Receive expert insights, product news, customer stories and inspirational content.</p>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (!searchInput) return;
-                alert(`Subscribed with: ${searchInput}`);
-                setSearchInput('');
-              }}
-            >
-              <input
-                type="email"
-                placeholder="name@company.com"
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                required
-                className="w-full px-4 py-2 rounded bg-white text-black placeholder-black mb-2 focus:outline-none focus:ring-2 focus:ring-indigo-400"
-              />
-              <p className="text-xs text-gray-400 mb-4">
-                By clicking on “Submit”, you agree to our <a className="underline" href="#">privacy policy</a>.
+      <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6">
+        <Reveal variant="zoom-in">
+          <div className="animate-gradient-x relative overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 px-6 py-14 text-center text-white shadow-2xl sm:px-12">
+            <div className="pointer-events-none absolute -top-16 -right-16 h-56 w-56 rounded-full bg-white/15 blur-2xl" />
+            <div className="pointer-events-none absolute -bottom-16 -left-16 h-56 w-56 rounded-full bg-indigo-950/30 blur-2xl" />
+            <div className="relative z-10 mx-auto max-w-2xl space-y-5">
+              <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
+                Ready to Experience Seamless Events?
+              </h2>
+              <p className="text-base text-indigo-100">
+                Save your custom event requirements, book seats in seconds, and get instant help whenever you need it.
               </p>
-              <button
-                type="submit"
-                className="bg-gray-200 text-black px-4 py-2 rounded hover:bg-white hover:scale-105 transition transform duration-300 shadow-lg"
-              >
-                Submit
-              </button>
-            </form>
-          </div>
-
-          {/* Social Links */}
-          <div className="transform rotate-y-3 hover:rotate-y-0 transition duration-700">
-            <h3 className="text-xl font-semibold mb-4">Follow Us</h3>
-            <div className="flex gap-4 text-white text-2xl">
-              <a href="https://wa.me/your-number" target="_blank" rel="noopener noreferrer">
-                <i className="fab fa-whatsapp hover:text-green-400 transition" />
-              </a>
-              <a href="https://www.instagram.com/yourprofile" target="_blank" rel="noopener noreferrer">
-                <i className="fab fa-instagram hover:text-pink-400 transition" />
-              </a>
-              <a href="https://www.facebook.com/yourprofile" target="_blank" rel="noopener noreferrer">
-                <i className="fab fa-facebook hover:text-blue-400 transition" />
-              </a>
+              <div className="flex flex-wrap justify-center gap-3 pt-2">
+                <Link
+                  href="/events"
+                  className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-3 text-sm font-bold text-indigo-700 shadow-lg transition hover:-translate-y-0.5 hover:bg-indigo-50"
+                >
+                  <span>Explore Events</span>
+                  <LuArrowRight className="h-4 w-4" />
+                </Link>
+                <Link
+                  href={isAuthenticated ? '/profile' : '/signup'}
+                  className="inline-flex items-center gap-2 rounded-full border border-white/40 bg-white/10 px-7 py-3 text-sm font-bold text-white backdrop-blur-sm transition hover:-translate-y-0.5 hover:bg-white/20"
+                >
+                  <span>{isAuthenticated ? 'Update My Requirements' : 'Create Free Account'}</span>
+                </Link>
+              </div>
             </div>
           </div>
-
-          {/* Platform */}
-          <div className="transform hover:-translate-y-2 transition duration-500">
-            <h3 className="font-semibold mb-2 text-lg">PLATFORM</h3>
-            <ul className="text-sm space-y-1 text-gray-300">
-              <li>Event Management Software</li>
-              <li>Event Registration Software</li>
-              <li>Event Marketing</li>
-              <li>Event Data & Analytics</li>
-              <li>On-site Check-in</li>
-              <li>Event App</li>
-            </ul>
-          </div>
-
-          {/* Resources */}
-          <div className="transform hover:-translate-y-2 transition duration-500">
-            <h3 className="font-semibold mb-2 text-lg">RESOURCES</h3>
-            <ul className="text-sm space-y-1 text-gray-300">
-              <li>Pricing</li>
-              <li>Blog Articles</li>
-              <li>Case Studies</li>
-              <li>Knowledge Base</li>
-              <li>About Evento</li>
-            </ul>
-          </div>
-        </div>
-        <div className="border-t border-gray-700 mt-12 pt-6 text-center text-sm text-gray-400">
-          &copy; 2025 Evento | Terms of service | Privacy Policy | Security | Sitemap
-        </div>
-      </footer>
-
-      {/* 3D Cursor */}
-      <div
-        className="pointer-events-none fixed top-0 left-0 z-[9999] w-10 h-10 rounded-full bg-gradient-to-br from-indigo-400 via-pink-400 to-purple-500 opacity-80 shadow-lg transform-gpu transition-transform duration-100"
-        style={{
-          transform: `translate3d(${cursorPosition.x - 20}px, ${cursorPosition.y - 20}px, 0) scale(1.05) rotateX(20deg) rotateY(20deg)`,
-          backdropFilter: 'blur(4px)',
-          mixBlendMode: 'screen',
-        }}
-      ></div> 
+        </Reveal>
+      </section>
     </main>
   );
 }
